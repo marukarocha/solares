@@ -20,7 +20,9 @@ A interface inclui uma estimativa de geração fotovoltaica sincronizada com a p
 - investimento do sistema para cálculo de payback;
 - condição climática: sol, nublado ou chuva;
 - potência instantânea (kW), irradiância no plano (W/m²), capacidade instalada (kWp), energia estimada para o dia (kWh) e ganho financeiro diário/mensal (R$);
-- curva de geração e curva de eficiência operacional no mesmo gráfico, com a eficiência em gradiente verde-amarelo.
+- curva de geração e curva de eficiência operacional no mesmo gráfico, com a eficiência em gradiente verde-amarelo;
+- projeção live da curva até o horário simulado, com trecho futuro tracejado;
+- iluminação automática da casa e dos postes ao anoitecer, com acendimento gradual.
 
 O ganho financeiro é calculado como energia diária estimada × tarifa configurada. O relatório inclui investimento, payback simples, economia projetada em 10 e 25 anos e a condição climática considerada.
 

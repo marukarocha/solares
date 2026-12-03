@@ -81,12 +81,14 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     energyTariff: $('#energy-tariff'),
     systemCost: $('#system-cost'),
     weatherButtons: $$('[data-weather]'),
+    solarForecastLine: $('#solar-forecast-line'),
     solarCurveArea: $('#solar-curve-area'),
     solarCurveLine: $('#solar-curve-line'),
     solarEfficiencyLine: $('#solar-efficiency-line'),
     solarEfficiencyValue: $('#solar-efficiency-value'),
     solarNowLine: $('#solar-now-line'),
     solarNowDot: $('#solar-now-dot'),
+    solarNowHalo: $('#solar-now-halo'),
     panelCount: $('#panel-count'),
     panelCountOutput: $('#panel-count-output'),
     panelMinus: $('#panel-minus'),
@@ -164,20 +166,39 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     }
   }
 
-  function updateSolarChart(profile, currentPower, date) {
+  function updateSolarChart(profile, currentPower, date, currentEfficiency = 0) {
     if (!ui.solarCurveLine || !ui.solarCurveArea || !profile?.samples?.length) return
 
     const maxPower = Math.max(0.001, profile.peakPowerKw)
-    const points = profile.samples.map((sample, index) => {
-      const x = (index / (profile.samples.length - 1)) * 100
-      const y = 32.5 - Math.min(1, sample.powerKw / maxPower) * 30
-      return `${x.toFixed(2)},${y.toFixed(2)}`
+    const currentMinute = date.getHours() * 60 + date.getMinutes()
+    const currentX = Math.min(100, (currentMinute / 1440) * 100)
+    const powerY = (power) => 32.5 - Math.min(1, Math.max(0, power) / maxPower) * 30
+    const elapsedSamples = profile.samples.filter((sample) => sample.minute < currentMinute)
+    const elapsedPoint = { minute: currentMinute, powerKw: currentPower, efficiencyPercent: currentEfficiency }
+    const liveSamples = [...elapsedSamples, elapsedPoint]
+    const forecastSamples = [
+      elapsedPoint,
+      ...profile.samples.filter((sample) => sample.minute > currentMinute)
+    ]
+
+    const livePoints = liveSamples.map((sample) => {
+      const x = (sample.minute / 1440) * 100
+      return `${x.toFixed(2)},${powerY(sample.powerKw).toFixed(2)}`
+    })
+    const forecastPoints = forecastSamples.map((sample) => {
+      const x = (sample.minute / 1440) * 100
+      return `${x.toFixed(2)},${powerY(sample.powerKw).toFixed(2)}`
     })
 
-    ui.solarCurveLine.setAttribute('d', `M ${points.join(' L ')}`)
-    ui.solarCurveArea.setAttribute('d', `M 0,34 L ${points.join(' L ')} L 100,34 Z`)
+    ui.solarCurveLine.setAttribute('d', livePoints.length > 1 ? `M ${livePoints.join(' L ')}` : '')
+    ui.solarCurveArea.setAttribute('d', livePoints.length > 1
+      ? `M ${livePoints[0].split(',')[0]},34 L ${livePoints.join(' L ')} L ${currentX.toFixed(2)},34 Z`
+      : '')
+    if (ui.solarForecastLine) {
+      ui.solarForecastLine.setAttribute('d', forecastPoints.length > 1 ? `M ${forecastPoints.join(' L ')}` : '')
+    }
 
-    const efficiencyPoints = profile.samples
+    const efficiencyPoints = liveSamples
       .filter((sample) => sample.efficiencyPercent > 0)
       .map((sample) => {
         const x = (sample.minute / 1440) * 100
@@ -188,9 +209,7 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
       ui.solarEfficiencyLine.setAttribute('d', efficiencyPoints.length > 1 ? `M ${efficiencyPoints.join(' L ')}` : '')
     }
 
-    const currentMinute = date.getHours() * 60 + date.getMinutes()
-    const currentX = Math.min(100, (currentMinute / 1440) * 100)
-    const currentY = 32.5 - Math.min(1, currentPower / maxPower) * 30
+    const currentY = powerY(currentPower)
     if (ui.solarNowLine) {
       ui.solarNowLine.setAttribute('x1', String(currentX))
       ui.solarNowLine.setAttribute('x2', String(currentX))
@@ -200,6 +219,10 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     if (ui.solarNowDot) {
       ui.solarNowDot.setAttribute('cx', String(currentX))
       ui.solarNowDot.setAttribute('cy', String(currentY))
+    }
+    if (ui.solarNowHalo) {
+      ui.solarNowHalo.setAttribute('cx', String(currentX))
+      ui.solarNowHalo.setAttribute('cy', String(currentY))
     }
   }
 
@@ -314,7 +337,7 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
       ui.systemCost.value = String(params.systemCost)
     }
 
-    updateSolarChart(state.dayProfile, snapshot.powerKw, date)
+    updateSolarChart(state.dayProfile, snapshot.powerKw, date, snapshot.efficiencyPercent)
     return snapshot
   }
 

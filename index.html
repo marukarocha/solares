@@ -92,7 +92,10 @@
 
         <div class="solar-chart-head">
           <span class="chart-legend chart-legend-power"><i aria-hidden="true"></i>Geração</span>
-          <span class="chart-legend chart-legend-efficiency"><i aria-hidden="true"></i>Eficiência <strong id="solar-efficiency-value">—</strong></span>
+          <span class="chart-head-right">
+            <span class="chart-legend chart-legend-efficiency"><i aria-hidden="true"></i>Eficiência <strong id="solar-efficiency-value">—</strong></span>
+            <span class="chart-live"><i aria-hidden="true"></i>LIVE</span>
+          </span>
         </div>
         <div class="solar-chart" aria-hidden="true">
           <svg viewBox="0 0 100 34" preserveAspectRatio="none">
@@ -107,10 +110,12 @@
                 <stop offset="100%" stop-color="#ffc96b"></stop>
               </linearGradient>
             </defs>
+            <path id="solar-forecast-line" d=""></path>
             <path id="solar-curve-area" d=""></path>
             <path id="solar-curve-line" d=""></path>
             <path id="solar-efficiency-line" d=""></path>
             <line id="solar-now-line" x1="0" y1="0" x2="0" y2="34"></line>
+            <circle id="solar-now-halo" cx="0" cy="34" r="2.4"></circle>
             <circle id="solar-now-dot" cx="0" cy="34" r="1.5"></circle>
           </svg>
         </div>

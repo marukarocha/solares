@@ -7,6 +7,7 @@ import { createScene } from './components/scene.js'
 import { createDirectionalLightHelper, createShadowCameraHelper, createAxesHelper } from './components/helpers.js'
 import { createSunSphere } from './components/sunSphere.js'
 import { createSolarArray } from './components/solarArray.js'
+import { createNightLights } from './components/nightLights.js'
 
 import { createGUI } from './systems/gui.js'
 import { createControls } from './systems/controls.js'
@@ -103,6 +104,7 @@ class World {
 
     const base = createBase(params)
     const sunPath = new SunPath(params, sunSphere, sunLight, base)
+    this.sunPath = sunPath
     this.solarArray = createSolarArray(params)
     scene.add(this.solarArray.group)
 
@@ -128,6 +130,9 @@ class World {
     const { house, panelAreas, panelReference } = await loadHouse()
     scene.add(house)
     this.solarArray.setRoofAreas(panelAreas, panelReference)
+    this.nightLights = createNightLights(house, params, this.sunPath)
+    scene.add(this.nightLights.group)
+    loop.updatables.push(this.nightLights)
     const player = createPlayer(firstPersonCamera, house)
     loop.updatables.push(player)
   }
