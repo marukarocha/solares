@@ -43,7 +43,8 @@ export function calculateSolarSnapshot(date, config) {
       altitudeDeg,
       sunAzimuth,
       cellTemperature: config.ambientTemperature,
-      temperatureFactor: 1
+      temperatureFactor: 1,
+      efficiencyPercent: 0
     }
   }
 
@@ -63,6 +64,7 @@ export function calculateSolarSnapshot(date, config) {
   const temperatureFactor = Math.max(0, 1 + TEMP_COEFFICIENT * (cellTemperature - 25))
   const idealPower = capacityKw * (irradiance / 1000) * clamp(config.systemEfficiency, 0, 1) * temperatureFactor
   const powerKw = clamp(idealPower, 0, capacityKw)
+  const efficiencyPercent = clamp(config.systemEfficiency * temperatureFactor * 100, 0, 100)
 
   return {
     powerKw,
@@ -74,7 +76,8 @@ export function calculateSolarSnapshot(date, config) {
     altitudeDeg,
     sunAzimuth,
     cellTemperature,
-    temperatureFactor
+    temperatureFactor,
+    efficiencyPercent
   }
 }
 
@@ -100,7 +103,7 @@ export function calculateDayProfile(date, config, steps = 96) {
       peakPowerKw = snapshot.powerKw
       peakMinute = sampleMinute
     }
-    samples.push({ minute: sampleMinute, powerKw: snapshot.powerKw })
+    samples.push({ minute: sampleMinute, powerKw: snapshot.powerKw, efficiencyPercent: snapshot.efficiencyPercent })
   }
 
   return {

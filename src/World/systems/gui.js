@@ -83,6 +83,8 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     weatherButtons: $$('[data-weather]'),
     solarCurveArea: $('#solar-curve-area'),
     solarCurveLine: $('#solar-curve-line'),
+    solarEfficiencyLine: $('#solar-efficiency-line'),
+    solarEfficiencyValue: $('#solar-efficiency-value'),
     solarNowLine: $('#solar-now-line'),
     solarNowDot: $('#solar-now-dot'),
     panelCount: $('#panel-count'),
@@ -175,6 +177,17 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     ui.solarCurveLine.setAttribute('d', `M ${points.join(' L ')}`)
     ui.solarCurveArea.setAttribute('d', `M 0,34 L ${points.join(' L ')} L 100,34 Z`)
 
+    const efficiencyPoints = profile.samples
+      .filter((sample) => sample.efficiencyPercent > 0)
+      .map((sample) => {
+        const x = (sample.minute / 1440) * 100
+        const y = 32.5 - Math.min(1, sample.efficiencyPercent / 100) * 30
+        return `${x.toFixed(2)},${y.toFixed(2)}`
+      })
+    if (ui.solarEfficiencyLine) {
+      ui.solarEfficiencyLine.setAttribute('d', efficiencyPoints.length > 1 ? `M ${efficiencyPoints.join(' L ')}` : '')
+    }
+
     const currentMinute = date.getHours() * 60 + date.getMinutes()
     const currentX = Math.min(100, (currentMinute / 1440) * 100)
     const currentY = 32.5 - Math.min(1, currentPower / maxPower) * 30
@@ -251,6 +264,11 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     if (ui.solarCapacitySettings) ui.solarCapacitySettings.textContent = `${formatNumber(snapshot.capacityKw, 1)} kWp`
     if (ui.solarToday) ui.solarToday.textContent = `${formatNumber(state.dayProfile.totalEnergyKwh, 1)} kWh`
     if (ui.solarIrradiance) ui.solarIrradiance.textContent = `${Math.round(snapshot.irradiance)} W/m²`
+    if (ui.solarEfficiencyValue) {
+      ui.solarEfficiencyValue.textContent = snapshot.efficiencyPercent > 0
+        ? `${Math.round(snapshot.efficiencyPercent)}%`
+        : '—'
+    }
 
     const energyTariff = Math.max(0, Number(params.energyTariff) || 0)
     const dailySavings = state.dayProfile.totalEnergyKwh * energyTariff

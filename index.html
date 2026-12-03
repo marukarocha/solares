@@ -90,6 +90,10 @@
         </div>
         <div class="solar-gauge" aria-hidden="true"><span id="solar-gauge-fill"></span></div>
 
+        <div class="solar-chart-head">
+          <span class="chart-legend chart-legend-power"><i aria-hidden="true"></i>Geração</span>
+          <span class="chart-legend chart-legend-efficiency"><i aria-hidden="true"></i>Eficiência <strong id="solar-efficiency-value">—</strong></span>
+        </div>
         <div class="solar-chart" aria-hidden="true">
           <svg viewBox="0 0 100 34" preserveAspectRatio="none">
             <defs>
@@ -97,9 +101,15 @@
                 <stop offset="0%" stop-color="#ffc96b" stop-opacity="0.32"></stop>
                 <stop offset="100%" stop-color="#ffc96b" stop-opacity="0"></stop>
               </linearGradient>
+              <linearGradient id="solar-efficiency-gradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#5bd7bd"></stop>
+                <stop offset="52%" stop-color="#9cdf94"></stop>
+                <stop offset="100%" stop-color="#ffc96b"></stop>
+              </linearGradient>
             </defs>
             <path id="solar-curve-area" d=""></path>
             <path id="solar-curve-line" d=""></path>
+            <path id="solar-efficiency-line" d=""></path>
             <line id="solar-now-line" x1="0" y1="0" x2="0" y2="34"></line>
             <circle id="solar-now-dot" cx="0" cy="34" r="1.5"></circle>
           </svg>

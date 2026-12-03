@@ -766,9 +766,49 @@ body.is-ready .solar-card {
   transition: width 260ms ease;
 }
 
+.solar-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 0 2px;
+  color: #8d9493;
+  font-size: 0.55rem;
+  font-weight: 560;
+}
+
+.chart-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 2px;
+  border-radius: 999px;
+}
+
+.chart-legend-power i {
+  background: var(--amber);
+}
+
+.chart-legend-efficiency i {
+  background: linear-gradient(90deg, #5bd7bd, #ffc96b);
+}
+
+.chart-legend-efficiency strong {
+  color: #b8dfc8;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
 .solar-chart {
   height: 39px;
-  margin: 12px -2px 0;
+  margin: 3px -2px 0;
   opacity: 0.92;
 }
 
@@ -789,6 +829,16 @@ body.is-ready .solar-card {
   stroke-width: 1.1;
   stroke-linejoin: round;
   stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+#solar-efficiency-line {
+  fill: none;
+  stroke: url(#solar-efficiency-gradient);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.92;
   vector-effect: non-scaling-stroke;
 }
 
@@ -1511,9 +1561,12 @@ body.panel-open .settings-trigger {
     font-size: 2rem;
   }
 
+  .solar-chart-head {
+    margin-top: 8px;
+  }
+
   .solar-chart {
     height: 32px;
-    margin-top: 9px;
   }
 
   .solar-savings {
