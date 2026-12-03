@@ -1,5 +1,4 @@
 import { loadHouse } from './components/house/house.js'
-import { loadBirds } from './components/birds/birds.js'
 import { createBirdCamera } from './components/birdCamera.js'
 import { createFirstPersonCamera } from './components/firstPersonCamera.js'
 import { createBase } from './components/base.js'
@@ -18,8 +17,6 @@ import { Loop } from './systems/Loop.js'
 import { SunPath } from './systems/SunPath.js'
 import { DynamicSky } from './systems/DynamicSky.js'
 import { createPlayer } from './systems/player.js'
-
-import gsap from 'gsap'
 
 const params = {
   animateTime: true,
@@ -44,6 +41,8 @@ const params = {
   panelAzimuth: 0,
   systemEfficiency: 0.82,
   energyTariff: 0.95,
+  systemCost: 30000,
+  weatherCondition: 'sunny',
   ambientTemperature: 25,
   albedo: 0.2
 }
@@ -72,8 +71,6 @@ const cameraControl = {
     resizer.onResize()
   }
 }
-
-let tl = gsap.timeline({ repeta: -1 })
 
 let activeCamera, birdCamera, firstPersonCamera
 let renderer, postProcessing
@@ -129,13 +126,8 @@ class World {
 
   async init() {
     const { house, panelAreas, panelReference } = await loadHouse()
-    const birds = await loadBirds()
-    for (var b = 0; b < birds.children.length; b++) {
-      loop.updatables.push(birds.children[b])
-    }
-    scene.add(house, birds)
+    scene.add(house)
     this.solarArray.setRoofAreas(panelAreas, panelReference)
-    tl.to(birds.position, { duration: 60, delay: 1, x: 100, z: 120 })
     const player = createPlayer(firstPersonCamera, house)
     loop.updatables.push(player)
   }

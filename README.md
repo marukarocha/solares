@@ -17,9 +17,11 @@ A interface inclui uma estimativa de geração fotovoltaica sincronizada com a p
 - inclinação e orientação dos painéis;
 - eficiência do sistema;
 - tarifa de energia em R$/kWh;
+- investimento do sistema para cálculo de payback;
+- condição climática: sol, nublado ou chuva;
 - potência instantânea (kW), irradiância no plano (W/m²), capacidade instalada (kWp), energia estimada para o dia (kWh) e ganho financeiro diário/mensal (R$).
 
-O ganho financeiro é calculado como energia diária estimada × tarifa configurada.
+O ganho financeiro é calculado como energia diária estimada × tarifa configurada. O relatório inclui investimento, payback simples, economia projetada em 10 e 25 anos e a condição climática considerada.
 
 O cálculo usa um modelo de céu limpo com ângulo de incidência solar, irradiância direta e difusa, albedo e correção de temperatura da célula. Ele é uma estimativa e não inclui nuvens, sombreamento local, sujeira ou perdas específicas do inversor.
 
@@ -27,3 +29,8 @@ O cálculo usa um modelo de céu limpo com ângulo de incidência solar, irradi�
 
 - O tour guiado apresenta o modelo, o painel de geração, a linha do tempo e os ajustes.
 - O botão **Relatório** monta uma proposta pronta para impressão ou exportação em PDF com localização, sistema fotovoltaico, geração estimada, retorno financeiro e premissas do estudo.
+
+## Interações
+
+- Os pássaros e o modelo `Parrot.glb` foram removidos da cena.
+- Os botões de clima recalculam potência, energia diária, irradiância e retorno financeiro.

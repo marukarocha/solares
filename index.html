@@ -61,6 +61,29 @@
           <span class="solar-live" id="solar-live"><i aria-hidden="true"></i> Ao vivo</span>
         </div>
 
+        <div class="weather-switch" role="group" aria-label="Condição do tempo">
+          <button class="weather-option is-active" type="button" data-weather="sunny" aria-pressed="true" title="Dia de sol">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.6"></circle>
+              <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
+            </svg>
+            <span>Sol</span>
+          </button>
+          <button class="weather-option" type="button" data-weather="cloudy" aria-pressed="false" title="Dia nublado">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.2 18h9.3a3.5 3.5 0 0 0 .2-7 5.3 5.3 0 0 0-10.2-1.2A4.1 4.1 0 0 0 7.2 18Z"></path>
+            </svg>
+            <span>Nublado</span>
+          </button>
+          <button class="weather-option" type="button" data-weather="rainy" aria-pressed="false" title="Dia de chuva / tempo fechado">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.2 15.4h9.3a3.5 3.5 0 0 0 .2-7 5.3 5.3 0 0 0-10.2-1.2 4.1 4.1 0 0 0 .7 8.2Z"></path>
+              <path d="m8.5 18.2-1 2.1M12.5 18.2l-1 2.1M16.5 18.2l-1 2.1"></path>
+            </svg>
+            <span>Chuva</span>
+          </button>
+        </div>
+
         <div class="solar-power-line">
           <strong id="solar-power">0.00</strong>
           <span>kW</span>
@@ -121,7 +144,7 @@
         </div>
 
         <div class="solar-card-footer">
-          <span title="Modelo de céu limpo; não considera nuvens, sombreamento local ou perdas do inversor.">Estimativa com céu limpo</span>
+          <span title="A estimativa aplica a condição climática selecionada; não considera sombreamento local ou perdas específicas do inversor.">Estimativa conforme o clima</span>
           <div class="solar-card-actions">
             <button id="open-solar-settings" type="button">Configurar</button>
             <button class="report-trigger" id="generate-report" type="button">
@@ -309,10 +332,16 @@
             <input id="system-efficiency" type="range" min="50" max="95" step="1" value="82" />
           </label>
 
-          <label class="field">
-            <span>Tarifa de energia (R$/kWh)</span>
-            <input id="energy-tariff" type="number" min="0" max="10" step="0.01" inputmode="decimal" value="0.95" />
-          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Tarifa (R$/kWh)</span>
+              <input id="energy-tariff" type="number" min="0" max="10" step="0.01" inputmode="decimal" value="0.95" />
+            </label>
+            <label class="field">
+              <span>Investimento (R$)</span>
+              <input id="system-cost" type="number" min="0" step="100" inputmode="decimal" value="30000" />
+            </label>
+          </div>
 
           <div class="capacity-summary">
             <span>Capacidade instalada</span>
@@ -434,6 +463,7 @@
                 <div><dt>Orientação</dt><dd id="report-orientation">—</dd></div>
                 <div><dt>Inclinação</dt><dd id="report-tilt">—</dd></div>
                 <div><dt>Eficiência do sistema</dt><dd id="report-efficiency">—</dd></div>
+                <div><dt>Condição climática</dt><dd id="report-weather">—</dd></div>
               </dl>
             </section>
             <section>
@@ -449,10 +479,20 @@
             </section>
           </div>
 
+          <section class="report-investment">
+            <h3>Retorno do investimento</h3>
+            <div class="report-investment-grid">
+              <div><span>Investimento considerado</span><strong id="report-investment">—</strong></div>
+              <div><span>Payback simples</span><strong id="report-payback">—</strong></div>
+              <div><span>Economia em 10 anos</span><strong id="report-return-10">—</strong></div>
+              <div><span>Economia em 25 anos</span><strong id="report-return-25">—</strong></div>
+            </div>
+          </section>
+
           <section class="report-assumptions">
             <h3>Premissas do estudo</h3>
-            <p>Estimativa baseada em modelo de céu limpo, posição solar, ângulo de incidência, irradiância direta e difusa, albedo, temperatura da célula e eficiência global configurada.</p>
-            <p>Não estão incluídos sombreamento local, sujeira nos módulos, variações climáticas, indisponibilidade da rede ou perdas específicas do inversor.</p>
+            <p>Estimativa baseada em modelo de céu limpo ajustado pela condição climática selecionada, posição solar, ângulo de incidência, irradiância direta e difusa, albedo, temperatura da célula e eficiência global configurada.</p>
+            <p>Não estão incluídos sombreamento local, sujeira nos módulos, indisponibilidade da rede ou perdas específicas do inversor. O payback é simples e não considera financiamento, inflação tarifária, degradação dos módulos ou custos de manutenção.</p>
           </section>
         </div>
 

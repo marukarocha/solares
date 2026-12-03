@@ -683,11 +683,54 @@ body.is-ready .solar-card {
   50% { opacity: 0.45; }
 }
 
+.weather-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-top: 11px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.weather-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #858d8d;
+  font-size: 0.57rem;
+  font-weight: 620;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.weather-option svg {
+  width: 14px;
+  height: 14px;
+}
+
+.weather-option:hover {
+  color: #d8d4ca;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.weather-option.is-active {
+  border-color: rgba(255, 201, 107, 0.22);
+  background: rgba(255, 201, 107, 0.16);
+  color: #ffd98f;
+}
+
 .solar-power-line {
   display: flex;
   align-items: baseline;
   gap: 7px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .solar-power-line strong {
@@ -2001,6 +2044,50 @@ select optgroup {
   text-align: right;
 }
 
+.report-investment {
+  margin-top: 14px;
+  padding: 17px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #111a20, #14252a);
+  color: #fff;
+}
+
+.report-investment h3 {
+  margin: 0 0 13px;
+  color: #ffc96b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.report-investment-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.report-investment-grid > div {
+  display: grid;
+  gap: 5px;
+}
+
+.report-investment-grid span {
+  color: #8fa5a5;
+  font-size: 0.61rem;
+}
+
+.report-investment-grid strong {
+  color: #f3fff9;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.report-investment-grid > div:nth-child(2) strong {
+  color: #8ee1d1;
+}
+
 .report-assumptions {
   margin-top: 14px;
   background: #f0eee8;
@@ -2134,6 +2221,10 @@ body.report-open {
     grid-template-columns: 1fr;
   }
 
+  .report-investment-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .report-hero strong {
     font-size: 1.3rem;
   }
@@ -2227,6 +2318,7 @@ body.report-open {
 
   .report-hero,
   .report-grid section,
+  .report-investment,
   .report-assumptions {
     break-inside: avoid;
   }
@@ -2238,6 +2330,11 @@ body.report-open {
 
   .report-assumptions {
     background: #f5f4ef !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .report-investment {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

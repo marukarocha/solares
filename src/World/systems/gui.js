@@ -1,5 +1,5 @@
 import { getPosition } from 'suncalc'
-import { calculateDayProfile, calculateSolarSnapshot } from './solarEnergy.js'
+import { calculateDayProfile, calculateSolarSnapshot, WEATHER_CONDITIONS } from './solarEnergy.js'
 import { createReport } from '../../ui/report.js'
 
 const LOCATION_PRESETS = [
@@ -79,6 +79,8 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     solarMonthlySavings: $('#solar-monthly-savings'),
     solarTariffLabel: $('#solar-tariff-label'),
     energyTariff: $('#energy-tariff'),
+    systemCost: $('#system-cost'),
+    weatherButtons: $$('[data-weather]'),
     solarCurveArea: $('#solar-curve-area'),
     solarCurveLine: $('#solar-curve-line'),
     solarNowLine: $('#solar-now-line'),
@@ -155,7 +157,8 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
       azimuthDeg: Number(params.panelAzimuth),
       systemEfficiency: Number(params.systemEfficiency),
       ambientTemperature: Number(params.ambientTemperature),
-      albedo: Number(params.albedo)
+      albedo: Number(params.albedo),
+      weatherFactor: WEATHER_CONDITIONS[params.weatherCondition]?.factor ?? 1
     }
   }
 
@@ -226,7 +229,8 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
       config.panelWattage,
       config.tiltDeg,
       config.azimuthDeg,
-      config.systemEfficiency
+      config.systemEfficiency,
+      params.weatherCondition
     ].join('|')
 
     if (!state.dayProfile || state.energyKey !== energyKey) {
@@ -281,6 +285,16 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     }
     setRangeFill(ui.systemEfficiency)
     setOutput(ui.systemEfficiencyValue, `${Math.round(config.systemEfficiency * 100)}%`)
+
+    ui.weatherButtons.forEach((button) => {
+      const active = button.dataset.weather === params.weatherCondition
+      button.classList.toggle('is-active', active)
+      button.setAttribute('aria-pressed', String(active))
+    })
+
+    if (ui.systemCost && document.activeElement !== ui.systemCost) {
+      ui.systemCost.value = String(params.systemCost)
+    }
 
     updateSolarChart(state.dayProfile, snapshot.powerKw, date)
     return snapshot
@@ -603,6 +617,19 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     syncInterface(true)
   })
 
+  on(ui.systemCost, 'change', () => {
+    params.systemCost = Math.max(0, Number(ui.systemCost.value) || 0)
+    syncInterface(true)
+  })
+
+  ui.weatherButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      params.weatherCondition = button.dataset.weather
+      state.energyKey = ''
+      syncInterface(true)
+    })
+  })
+
   on(ui.openSolarSettings, 'click', () => {
     setPanelOpen(true)
     setTimeout(() => {
@@ -642,6 +669,8 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     params.panelAzimuth = 0
     params.systemEfficiency = 0.82
     params.energyTariff = 0.95
+    params.systemCost = 30000
+    params.weatherCondition = 'sunny'
     if (solarArray) solarArray.setConfig()
     sunPath.updateLocation()
     sunPath.updateNorth()
@@ -687,7 +716,9 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
       tilt: params.panelTilt,
       efficiency: params.systemEfficiency,
       currentPowerKw: snapshot.powerKw,
-      irradiance: snapshot.irradiance
+      irradiance: snapshot.irradiance,
+      weatherLabel: WEATHER_CONDITIONS[params.weatherCondition]?.label || 'Dia de sol',
+      systemCost: Math.max(0, Number(params.systemCost) || 0)
     }
   })
 

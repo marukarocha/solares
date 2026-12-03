@@ -43,12 +43,31 @@ export function createReport(getData) {
     setText('#report-orientation', data.orientationLabel)
     setText('#report-tilt', `${Math.round(data.tilt)}°`)
     setText('#report-efficiency', `${Math.round(data.efficiency * 100)}%`)
+    setText('#report-weather', data.weatherLabel || 'Dia de sol')
     setText('#report-tariff', `${currencyFormatter.format(tariff)}/kWh`)
     setText('#report-daily-return', `${currencyFormatter.format(dailySavings)}/dia`)
     setText('#report-monthly-return', `${currencyFormatter.format(dailySavings * 30)}/mês`)
     setText('#report-annual-return', `${currencyFormatter.format(dailySavings * 365)}/ano`)
     setText('#report-current-power', `${numberFormatter(2).format(data.currentPowerKw || 0)} kW`)
     setText('#report-irradiance', `${Math.round(data.irradiance || 0)} W/m²`)
+
+    const annualSavings = dailySavings * 365
+    const investment = Math.max(0, Number(data.systemCost) || 0)
+    let paybackLabel = '—'
+    if (investment === 0) {
+      paybackLabel = 'Sem investimento'
+    } else if (annualSavings > 0) {
+      const totalMonths = Math.ceil((investment / annualSavings) * 12)
+      const years = Math.floor(totalMonths / 12)
+      const months = totalMonths % 12
+      if (years === 0) paybackLabel = `${totalMonths} ${totalMonths === 1 ? 'mês' : 'meses'}`
+      else if (months === 0) paybackLabel = `${years} ${years === 1 ? 'ano' : 'anos'}`
+      else paybackLabel = `${years} ${years === 1 ? 'ano' : 'anos'} e ${months} ${months === 1 ? 'mês' : 'meses'}`
+    }
+    setText('#report-investment', currencyFormatter.format(investment))
+    setText('#report-payback', paybackLabel)
+    setText('#report-return-10', currencyFormatter.format(annualSavings * 10))
+    setText('#report-return-25', currencyFormatter.format(annualSavings * 25))
   }
 
   function open() {

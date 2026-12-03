@@ -7,6 +7,12 @@ const TEMP_COEFFICIENT = -0.0035 // perda por °C acima de 25 °C
 const NOCT_RISE = 25 // °C acima da ambiente em 800 W/m²
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+
+export const WEATHER_CONDITIONS = {
+  sunny: { label: 'Dia de sol', factor: 1 },
+  cloudy: { label: 'Dia nublado', factor: 0.45 },
+  rainy: { label: 'Dia de chuva', factor: 0.14 }
+}
 const normalizeDegrees = (value) => ((value % 360) + 360) % 360
 
 /**
@@ -50,7 +56,8 @@ export function calculateSolarSnapshot(date, config) {
   const directOnPlane = dni * Math.max(0, cosAoi)
   const diffuseOnPlane = diffuseHorizontal * (1 + Math.cos(tilt)) / 2
   const reflectedOnPlane = ghi * clamp(config.albedo, 0, 1) * (1 - Math.cos(tilt)) / 2
-  const irradiance = Math.max(0, directOnPlane + diffuseOnPlane + reflectedOnPlane)
+  const weatherFactor = clamp(config.weatherFactor ?? 1, 0, 1)
+  const irradiance = Math.max(0, (directOnPlane + diffuseOnPlane + reflectedOnPlane) * weatherFactor)
 
   const cellTemperature = config.ambientTemperature + (irradiance / 800) * NOCT_RISE
   const temperatureFactor = Math.max(0, 1 + TEMP_COEFFICIENT * (cellTemperature - 25))
