@@ -64,7 +64,7 @@ export function calculateSolarSnapshot(date, config) {
   const temperatureFactor = Math.max(0, 1 + TEMP_COEFFICIENT * (cellTemperature - 25))
   const idealPower = capacityKw * (irradiance / 1000) * clamp(config.systemEfficiency, 0, 1) * temperatureFactor
   const powerKw = clamp(idealPower, 0, capacityKw)
-  const efficiencyPercent = clamp(config.systemEfficiency * temperatureFactor * 100, 0, 100)
+  const efficiencyPercent = capacityKw > 0 ? clamp((powerKw / capacityKw) * 100, 0, 100) : 0
 
   return {
     powerKw,

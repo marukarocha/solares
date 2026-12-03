@@ -198,13 +198,11 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
       ui.solarForecastLine.setAttribute('d', forecastPoints.length > 1 ? `M ${forecastPoints.join(' L ')}` : '')
     }
 
-    const efficiencyPoints = liveSamples
-      .filter((sample) => sample.efficiencyPercent > 0)
-      .map((sample) => {
-        const x = (sample.minute / 1440) * 100
-        const y = 32.5 - Math.min(1, sample.efficiencyPercent / 100) * 30
-        return `${x.toFixed(2)},${y.toFixed(2)}`
-      })
+    const efficiencyPoints = liveSamples.map((sample) => {
+      const x = (sample.minute / 1440) * 100
+      const y = 32.5 - Math.min(1, Math.max(0, sample.efficiencyPercent) / 100) * 30
+      return `${x.toFixed(2)},${y.toFixed(2)}`
+    })
     if (ui.solarEfficiencyLine) {
       ui.solarEfficiencyLine.setAttribute('d', efficiencyPoints.length > 1 ? `M ${efficiencyPoints.join(' L ')}` : '')
     }
@@ -288,9 +286,7 @@ function createGUI(params, ambientLight, sunLight, sunHelper, shadowCameraHelper
     if (ui.solarToday) ui.solarToday.textContent = `${formatNumber(state.dayProfile.totalEnergyKwh, 1)} kWh`
     if (ui.solarIrradiance) ui.solarIrradiance.textContent = `${Math.round(snapshot.irradiance)} W/m²`
     if (ui.solarEfficiencyValue) {
-      ui.solarEfficiencyValue.textContent = snapshot.efficiencyPercent > 0
-        ? `${Math.round(snapshot.efficiencyPercent)}%`
-        : '—'
+      ui.solarEfficiencyValue.textContent = `${Math.round(snapshot.efficiencyPercent)}%`
     }
 
     const energyTariff = Math.max(0, Number(params.energyTariff) || 0)

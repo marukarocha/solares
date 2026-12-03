@@ -1,6 +1,12 @@
 import { Vector3 } from 'three'
 import { Sky } from 'three/examples/jsm/objects/Sky'
 
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+const smoothstep = (value) => {
+  const t = clamp(value, 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
 class DynamicSky {
   constructor(skyControl, sphereLight, renderer) {
     this.skyControl = skyControl
@@ -22,7 +28,12 @@ class DynamicSky {
     uniforms[ 'mieCoefficient' ].value = this.skyControl.mieCoefficient;
     uniforms[ 'mieDirectionalG' ].value = this.skyControl.mieDirectionalG;
     uniforms['sunPosition'].value.copy(sunPosition)
-    this.renderer.toneMappingExposure = this.skyControl.exposure
+
+    // Escurece o conjunto à noite, mantendo as luzes artificiais evidentes.
+    const sunLength = Math.max(0.0001, sunPosition.length())
+    const sunHeight = sunPosition.y / sunLength
+    const daylight = smoothstep((sunHeight + 0.08) / 0.18)
+    this.renderer.toneMappingExposure = this.skyControl.exposure * (0.42 + 0.58 * daylight)
     // console.log(this.sphereLight.position)
   }
 }

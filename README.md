@@ -22,7 +22,9 @@ A interface inclui uma estimativa de geração fotovoltaica sincronizada com a p
 - potência instantânea (kW), irradiância no plano (W/m²), capacidade instalada (kWp), energia estimada para o dia (kWh) e ganho financeiro diário/mensal (R$);
 - curva de geração e curva de eficiência operacional no mesmo gráfico, com a eficiência em gradiente verde-amarelo;
 - projeção live da curva até o horário simulado, com trecho futuro tracejado;
-- iluminação automática da casa e dos postes ao anoitecer, com acendimento gradual.
+- iluminação automática da casa e dos postes ao anoitecer, com acendimento gradual;
+- eficiência calculada em relação à capacidade instalada, caindo com nuvens, chuva e ao final do dia;
+- cena mais escura à noite e postes com pulsação luminosa para indicar consumo da rede.
 
 O ganho financeiro é calculado como energia diária estimada × tarifa configurada. O relatório inclui investimento, payback simples, economia projetada em 10 e 25 anos e a condição climática considerada.
 
