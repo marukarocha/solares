@@ -7,7 +7,8 @@ import {
   Mesh,
   MeshStandardMaterial,
   MeshBasicMaterial,
-  MathUtils
+  MathUtils,
+  DoubleSide
 } from 'three';
 
 function createBase(params) {
@@ -21,7 +22,10 @@ function createBase(params) {
 
   fontLoader.load('fonts/droid_sans_bold.typeface.json', function (font) {
     const fontMaterial = new MeshBasicMaterial({
-      color: 'black'
+      color: '#59656d',
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false
     })
     let textGeometry = new TextGeometry('N', {
       font: font,
@@ -62,14 +66,20 @@ function createBase(params) {
 
   // Directions arrows
   let arrowVertices = [
-    -5, 0, 0,
-    0, 0, 10,
-    0, 0, -10
+    -3.2, 0, 0,
+    0, 0, 6,
+    0, 0, -6
   ]
   const arrowGeometry = new BufferGeometry()
-  // const arrowMaterial = new MeshBasicMaterial({ color: 'black' })
+  const arrowMaterial = new MeshBasicMaterial({
+    color: '#59656d',
+    transparent: true,
+    opacity: 0.26,
+    depthWrite: false,
+    side: DoubleSide
+  })
   arrowGeometry.setAttribute('position', new Float32BufferAttribute(arrowVertices, 3))
-  const arrowN = new Mesh(arrowGeometry, material)
+  const arrowN = new Mesh(arrowGeometry, arrowMaterial)
   arrowN.position.x = - params.radius + 2
   const arrowS = arrowN.clone()
   arrowS.rotation.y = Math.PI

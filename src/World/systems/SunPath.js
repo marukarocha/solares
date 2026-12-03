@@ -4,9 +4,7 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, LineBasicMat
 class SunPath {
   constructor(params, sunSphere, sunLight, base) {
     this.params = params
-    this.date = new Date('2022-01-01T07:00:00')
-    this.date = new Date().setHours(params.hour)
-    this.date = new Date(this.date).setMonth(params.month - 1)
+    this.date = this.buildDate()
     this.timeText = document.querySelector('.time')
     this.sunLight = sunLight
     this.sunPathLight = new Group()
@@ -18,6 +16,18 @@ class SunPath {
     this.drawAnalemmas()
     this.updateSunPosition()
     this.updateNorth()
+  }
+
+  buildDate() {
+    return new Date(
+      this.params.year,
+      this.params.month - 1,
+      this.params.day,
+      this.params.hour,
+      this.params.minute,
+      0,
+      0
+    )
   }
 
   getSunPosition(date) {
@@ -109,15 +119,12 @@ class SunPath {
   }
 
   updateHour() {
-    this.date = new Date(this.date).setHours(this.params.hour)
-    this.date = new Date(this.date).setMinutes(this.params.minute)
+    this.date = this.buildDate()
     this.updateSunPosition()
   }
 
   updateMonth() {
-    this.date = new Date(this.date).setHours(this.params.hour)
-    this.date = new Date(this.date).setDate(this.params.day)
-    this.date = new Date(this.date).setMonth(this.params.month - 1)
+    this.date = this.buildDate()
     this.updateSunPosition()
     this.drawSunDayPath()
   }
@@ -172,10 +179,11 @@ class SunPath {
     if (this.params.animateTime) {
       let time = new Date(this.date).getTime()
       this.date = new Date(this.date).setTime(time + delta * 1000 * this.params.timeSpeed)
+      this.params.year = new Date(this.date).getFullYear()
       this.params.minute = new Date(this.date).getMinutes()
       this.params.hour = new Date(this.date).getHours()
       this.params.day = new Date(this.date).getDate()
-      this.params.month = new Date(this.date).getMonth()
+      this.params.month = new Date(this.date).getMonth() + 1
       this.updateSunPosition()
       this.drawSunDayPath()
     }

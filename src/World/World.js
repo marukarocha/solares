@@ -7,6 +7,7 @@ import { createLights } from './components/lights.js'
 import { createScene } from './components/scene.js'
 import { createDirectionalLightHelper, createShadowCameraHelper, createAxesHelper } from './components/helpers.js'
 import { createSunSphere } from './components/sunSphere.js'
+import { createSolarArray } from './components/solarArray.js'
 
 import { createGUI } from './systems/gui.js'
 import { createControls } from './systems/controls.js'
@@ -28,6 +29,7 @@ const params = {
   minute: new Date().getMinutes(),
   hour: new Date().getHours(),
   day: new Date().getDate(),
+  year: new Date().getFullYear(),
   month: new Date().getMonth() + 1,
   latitude: -23.029396,
   longitude: -46.974293,
@@ -35,7 +37,15 @@ const params = {
   radius: 18,
   baseY: 0,
   timeSpeed: 100,
-  shadowBias: -0.00037
+  shadowBias: -0.00037,
+  panelCount: 16,
+  panelWattage: 550,
+  panelTilt: 20,
+  panelAzimuth: 0,
+  systemEfficiency: 0.82,
+  energyTariff: 0.95,
+  ambientTemperature: 25,
+  albedo: 0.2
 }
 
 const skyControl = {
@@ -96,6 +106,8 @@ class World {
 
     const base = createBase(params)
     const sunPath = new SunPath(params, sunSphere, sunLight, base)
+    this.solarArray = createSolarArray(params)
+    scene.add(this.solarArray.group)
 
     const sky = new DynamicSky(skyControl, sunPath.sphereLight, renderer)
 
@@ -110,17 +122,19 @@ class World {
 
     scene.add(sky.sky, ambientLight, sunHelper, sunShadowHelper, sunPath.sunPathLight)
 
-    this.gui = createGUI(params, ambientLight, sunLight, sunHelper, sunShadowHelper, sunPath, controls, skyControl, cameraControl, postProcessing)
+    this.ui = createGUI(params, ambientLight, sunLight, sunHelper, sunShadowHelper, sunPath, controls, skyControl, cameraControl, postProcessing, this.solarArray)
+    loop.updatables.push(this.ui)
     resizer = new Resizer(container, activeCamera, renderer, postProcessing)
   }
 
   async init() {
-    const { house } = await loadHouse()
+    const { house, panelAreas, panelReference } = await loadHouse()
     const birds = await loadBirds()
     for (var b = 0; b < birds.children.length; b++) {
       loop.updatables.push(birds.children[b])
     }
     scene.add(house, birds)
+    this.solarArray.setRoofAreas(panelAreas, panelReference)
     tl.to(birds.position, { duration: 60, delay: 1, x: 100, z: 120 })
     const player = createPlayer(firstPersonCamera, house)
     loop.updatables.push(player)

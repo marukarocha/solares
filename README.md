@@ -1,12 +1,29 @@
-# sunposition
-Sun position 3D viewer
+# Renove Energia — Simulador Solar 3D
 
-Live app https://sunposition.vercel.app/
+Simulador de geração fotovoltaica com modelo 3D, cálculo energético, ganho financeiro, tour guiado e relatório para o cliente.
 
-![image](https://user-images.githubusercontent.com/35701560/224489732-e5b23b52-6c41-4703-95bc-28ab044b13dd.png)
-
-To run locally clone this repository and then
+Para rodar localmente:
 
 `npm install`
 
 `npm run dev`
+
+## Calculadora solar
+
+A interface inclui uma estimativa de geração fotovoltaica sincronizada com a posição do sol. O modelo 3D usa `House-a.glb`, com as áreas de telhado `areapainel` e `areapainel2`, e o cubo `referencia2x2metros` é usado apenas para calibrar a escala e ocultado na cena.
+
+- quantidade de painéis distribuída automaticamente sobre as áreas do telhado;
+- potência unitária do painel (Wp);
+- inclinação e orientação dos painéis;
+- eficiência do sistema;
+- tarifa de energia em R$/kWh;
+- potência instantânea (kW), irradiância no plano (W/m²), capacidade instalada (kWp), energia estimada para o dia (kWh) e ganho financeiro diário/mensal (R$).
+
+O ganho financeiro é calculado como energia diária estimada × tarifa configurada.
+
+O cálculo usa um modelo de céu limpo com ângulo de incidência solar, irradiância direta e difusa, albedo e correção de temperatura da célula. Ele é uma estimativa e não inclui nuvens, sombreamento local, sujeira ou perdas específicas do inversor.
+
+## Tour e relatório
+
+- O tour guiado apresenta o modelo, o painel de geração, a linha do tempo e os ajustes.
+- O botão **Relatório** monta uma proposta pronta para impressão ou exportação em PDF com localização, sistema fotovoltaico, geração estimada, retorno financeiro e premissas do estudo.
